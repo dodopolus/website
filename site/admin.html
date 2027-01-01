@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Manage site</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --text: #1b1f24;
+  --muted: #5f6874;
+  --rule: #dfe3e8;
+  --accent: #1f5596;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171a;
+    --text: #e4e7ea;
+    --muted: #98a2ad;
+    --rule: #2d3338;
+    --accent: #8ab8ee;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.6 Seravek, "Gill Sans Nova", "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+}
+.page { max-width: 49rem; margin: 0 auto; padding: 4.5rem 1.5rem 4rem; }
+header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: .5rem 2rem; margin-bottom: 3.5rem;
+}
+.name { font-size: 1.25rem; font-weight: 650; color: var(--text); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover, nav a[aria-current] { color: var(--text); }
+nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .4em; }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: .18em; }
+a:hover { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1.5rem; }
+h2 { font-size: 1.25rem; line-height: 1.35; margin: 3rem 0 .75rem; text-wrap: balance; }
+h3 { font-size: 1.0625rem; margin: 2rem 0 .75rem; }
+p, dl { max-width: 38rem; }
+p { margin: 0 0 1rem; text-wrap: pretty; }
+.intro { display: grid; grid-template-columns: 1fr 16rem; gap: 3rem; align-items: start; }
+.intro img { display: block; width: 100%; height: auto; margin-top: .4rem; border-radius: 3px; }
+.points { max-width: 38rem; margin: 0 0 1rem; padding-left: 1.25rem; }
+.points li { margin-bottom: .6rem; text-wrap: pretty; }
+.points li::marker { color: var(--accent); }
+.roles { margin: 0; }
+.roles dt { font-weight: 600; }
+.roles dd { margin: 0 0 1rem; }
+.jump { list-style: none; margin: 0; padding: 0; }
+.jump li { margin-bottom: .25rem; }
+.posts { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+.posts li {
+  display: grid; grid-template-columns: 1fr auto; gap: 0 1.5rem;
+  padding: .6rem 0; border-top: 1px solid var(--rule);
+}
+.posts a { text-decoration: none; overflow-wrap: break-word; min-width: 0; }
+.posts a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.posts .meta { grid-column: 1; color: var(--muted); font-size: .9rem; }
+.posts time { grid-column: 2; grid-row: 1; color: var(--muted); font-size: .9rem; line-height: 1.9; font-variant-numeric: tabular-nums; }
+footer { margin-top: 4rem; padding-top: 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .95rem; }
+@media (max-width: 40rem) {
+  .page { padding-top: 2.5rem; }
+  header { margin-bottom: 2.5rem; }
+  .intro { grid-template-columns: 1fr; gap: 2rem; }
+  .intro img { order: -1; max-width: 13rem; margin: 0; }
+}
+
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+button { background: transparent; border: 1px solid var(--rule); border-radius: 4px; padding: .3rem .8rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select { width: 100%; background: var(--bg); border: 1px solid var(--muted); border-radius: 4px; padding: .45rem .6rem; }
+label { display: block; margin-bottom: 1rem; }
+label > span { display: block; font-weight: 600; margin-bottom: .2rem; }
+label > small { display: block; color: var(--muted); margin-top: .2rem; }
+form.gate { max-width: 28rem; }
+.bar { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--rule); padding: .75rem 0; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.status { flex: 1 1 12rem; color: var(--muted); font-size: .95rem; }
+.error { color: #b3261e; }
+@media (prefers-color-scheme: dark) { .error { color: #ff9d94; } }
+.items { list-style: none; margin: 0; padding: 0; min-height: 2.5rem; border-bottom: 1px solid var(--rule); }
+.items li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .4rem .5rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+.items li.dragging { opacity: .4; }
+.items li.before { box-shadow: 0 -2px 0 var(--accent); }
+.items.end { box-shadow: 0 2px 0 var(--accent); }
+.items .empty { display: block; color: var(--muted); }
+.grip { cursor: grab; color: var(--muted); user-select: none; text-align: center; }
+.info { overflow-wrap: anywhere; }
+.info small { display: block; color: var(--muted); }
+.actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: .4rem; }
+.actions button, .actions select { width: auto; padding: .15rem .6rem; font-size: .9rem; border-color: var(--rule); }
+.actions select { width: 13rem; max-width: 100%; }
+dialog { width: min(34rem, calc(100vw - 2rem)); background: var(--bg); color: var(--text); border: 1px solid var(--rule); border-radius: 6px; padding: 1.5rem; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog h2 { margin-top: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+.tabs, .tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tools { flex-basis: 100%; }
+.tabs { margin-bottom: 1rem; }
+.tools button { padding: .15rem .6rem; font-size: .95rem; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#text { min-height: 12rem; margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--muted); border-radius: 4px; overflow-wrap: anywhere; }
+#text:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+#text > :first-child { margin-top: 0; }
+#text h4 { font-size: 1em; font-weight: 600; margin: 0; }
+#text ul { max-width: 38rem; margin: 0 0 1rem; padding-left: 1.25rem; }
+#text li { margin-bottom: .6rem; }
+#text li::marker { color: var(--accent); }
+#hint { margin-top: .75rem; color: var(--muted); font-size: .95rem; }
+@media (max-width: 30rem) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+<a class="name" href="index.html" id="siteName"></a>
+<nav><a href="index.html">View site</a></nav>
+</header>
+<main>
+<h1>Manage site</h1>
+<noscript><p>This page needs JavaScript.</p></noscript>
+
+<section id="notReady" hidden>
+<p>The site isn’t connected to GitHub yet, so nothing can be published from here. You can try everything out in practice mode. Your changes disappear when you close the page.</p>
+<button class="primary" id="practice" type="button">Start practice mode</button>
+</section>
+
+<form id="setup" class="gate" hidden>
+<p>Set up this device once. After that, you only need your password.</p>
+<p>Create an access key on <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub’s token page</a>. Under “Only select repositories”, choose <strong id="repoName"></strong>. Under “Permissions”, set “Contents” to “Read and write”.</p>
+<label><span>GitHub access key</span><input id="token" type="password" autocomplete="off" spellcheck="false" required></label>
+<label><span>Choose a password</span><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><small>At least 12 characters. It can’t be recovered, but you can always set up again with a new key.</small></label>
+<label><span>Repeat the password</span><input id="repeatPassword" type="password" autocomplete="new-password" required></label>
+<button class="primary">Save and open</button>
+</form>
+
+<form id="unlock" class="gate" hidden>
+<label><span>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
+<div class="buttons"><button class="primary">Open</button><button type="button" id="forgot">Forgot password</button></div>
+</form>
+
+<p id="gateStatus" class="status" role="status"></p>
+
+<div id="editor" hidden>
+<div class="tabs" id="tabs" role="group" aria-label="What to edit"></div>
+<div class="bar">
+<button type="button" id="add">Add article</button>
+<button type="button" id="publish" class="primary" disabled>Publish changes</button>
+<button type="button" id="discard" disabled>Discard changes</button>
+<button type="button" id="lock">Lock</button>
+<span id="status" class="status" role="status"></span>
+<div class="tools" id="tools" role="group" aria-label="Format" hidden>
+<button type="button" data-style="p">Text</button>
+<button type="button" data-style="h2">Heading</button>
+<button type="button" data-style="entry" id="entryStyle">Entry title</button>
+<button type="button" data-style="li">Bullets</button>
+<button type="button" id="link">Link</button>
+</div>
+</div>
+<div id="lists"></div>
+<div id="pagePanel" hidden>
+<div id="text" role="textbox" aria-multiline="true" contenteditable="true" spellcheck="true"></div>
+<p id="hint"></p>
+</div>
+</div>
+
+<dialog id="linkDialog" aria-labelledby="linkTitle">
+<form id="linkForm" novalidate>
+<h2 id="linkTitle">Link</h2>
+<label><span>Web address</span><input id="linkUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+<p id="linkError" class="error" role="alert"></p>
+<div class="buttons"><button class="primary">Save link</button><button type="button" id="linkRemove">Remove link</button><button type="button" id="linkCancel">Cancel</button></div>
+</form>
+</dialog>
+
+<dialog id="dialog" aria-labelledby="dialogTitle">
+<form id="article">
+<h2 id="dialogTitle"></h2>
+<label><span>Link</span><input id="fUrl" type="url" required placeholder="https://"></label>
+<label><span>Title</span><input id="fTitle" required></label>
+<div class="pair">
+<label><span>Date published</span><input id="fDate" type="date" required><small>The site shows month and year.</small></label>
+<label><span>Published in</span><input id="fSource" list="sources" required placeholder="Medium"></label>
+</div>
+<datalist id="sources"></datalist>
+<label><span>Section</span><select id="fSection"></select></label>
+<label><span>Language</span><select id="fLang"><option value="">English</option><option value="de">German</option><option value="fr">French</option></select></label>
+<p id="dialogError" class="error" role="alert"></p>
+<div class="buttons"><button class="primary" id="dialogSave"></button><button type="button" id="dialogCancel">Cancel</button></div>
+</form>
+</dialog>
+</main>
+</div>
+
+<script type="application/json" id="config">{"name":"Dominic Hofstetter","repository":"dodopolus/website","sections":[{"id":"finance","title":"About sustainable finance and systemic investing","groups":[{"id":"finance-reports","title":"Reports & Working Papers"},{"id":"finance-essays","title":"Essays & Articles"}]},{"id":"society","title":"About climate change and other societal issues"},{"id":"other","title":"Other"}]}</script>
+<script>
+'use strict';
+const config = JSON.parse(document.getElementById('config').textContent);
+const $ = id => document.getElementById(id);
+const VAULT = 'manage-writing-key';
+const ITERATIONS = 600000;
+const groups = config.sections.flatMap(s => s.groups
+  ? s.groups.map(g => ({ id: g.id, title: g.title, parent: s.title }))
+  : [{ id: s.id, title: s.title }]);
+
+let token = null;      // Kept in memory only, and only while the page is unlocked.
+let practice = false;
+let base = null;       // { sha, text }: the last version known to be on the site.
+let posts = [];
+let editing = null;
+let dragged = null;
+let busy = false;
+let tab = 'articles';
+let pages = [];        // The text pages: see readPage.
+let linkSpot = null;   // What was selected when the link window opened.
+const fresh = new Set(); // Articles added here that have never been published.
+
+// ---- Password: encrypts the GitHub key, which is stored on this device only ----
+const toB64 = bytes => { let s = ''; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s); };
+const fromB64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+async function deriveKey(password, salt, iterations) {
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function lockAway(secret, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await deriveKey(password, salt, ITERATIONS), new TextEncoder().encode(secret));
+  localStorage.setItem(VAULT, JSON.stringify({ salt: toB64(salt), iv: toB64(iv), data: toB64(data), iterations: ITERATIONS }));
+}
+async function unlockWith(password) {
+  const v = JSON.parse(localStorage.getItem(VAULT));
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(v.iv) }, await deriveKey(password, fromB64(v.salt), v.iterations), fromB64(v.data));
+  return new TextDecoder().decode(plain);
+}
+
+// ---- GitHub ----
+async function github(method, path, body) {
+  let response;
+  try {
+    response = await fetch(`https://api.github.com/repos/${config.repository}/contents/${path}`, {
+      method, cache: 'no-store', body: body && JSON.stringify(body),
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` }
+    });
+  } catch { throw new Error('GitHub can’t be reached. Check your internet connection and try again.'); }
+  if (response.ok) return response.json();
+  if (response.status === 401) throw new Error('GitHub no longer accepts the access key. It may have expired. Lock the page, choose “Forgot password” and set up again with a new key.');
+  if (response.status === 403 || response.status === 404) throw new Error('The access key can’t change this site. Check that it covers the right repository and that “Contents” is set to “Read and write”.');
+  if (response.status === 409 || response.status === 422) throw new Error('The site changed while you were publishing. Try again.');
+  throw new Error(`GitHub reported a problem (${response.status}). Try again in a few minutes.`);
+}
+async function downloadText(path) {
+  const file = await github('GET', path);
+  return { sha: file.sha, text: new TextDecoder().decode(fromB64(file.content.replace(/\s/g, ''))).replace(/\r/g, '') };
+}
+async function download() {
+  const file = await downloadText('writing.json');
+  const list = JSON.parse(file.text);
+  return { sha: file.sha, list, text: serialize(list) };
+}
+async function upload(path, text, sha, message) {
+  const saved = await github('PUT', path, { message, content: toB64(new TextEncoder().encode(text)), sha });
+  return saved.content.sha;
+}
+
+// ---- Articles. The order in the file is the order on the site ----
+const serialize = list => list.length ? '[\n' + list.map(p => '  ' + JSON.stringify(p)).join(',\n') + '\n]\n' : '[]\n';
+function cleanUrl(text) {
+  const url = new URL(text.trim());
+  if (!/^https?:$/.test(url.protocol)) throw new Error();
+  for (const name of [...url.searchParams.keys()]) if (/^(utm_.*|source)$/.test(name)) url.searchParams.delete(name);
+  url.hash = '';
+  return url.href;
+}
+function urlKey(text) {
+  const medium = text.match(/^https?:\/\/(?:[^/]+\.)?medium\.com\/.*-([0-9a-f]{8,12})\/?(?:\?|$)/);
+  if (medium) return 'medium:' + medium[1];
+  return cleanUrl(text).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').toLowerCase();
+}
+const sectionOf = post => groups.some(g => g.id === post.section) ? post.section : 'other';
+const visible = id => posts.filter(p => !p.hidden && sectionOf(p) === id);
+function insertByDate(list, post) {
+  const older = list.findIndex(p => !p.hidden && p.section === post.section && p.date < post.date);
+  if (older >= 0) return void list.splice(older, 0, post);
+  const last = list.findLastIndex(p => p.section === post.section);
+  list.splice(last < 0 ? list.length : last + 1, 0, post);
+}
+function placeBefore(post, next, section) {
+  if (post === next) return;
+  posts.splice(posts.indexOf(post), 1);
+  post.section = section;
+  if (next) posts.splice(posts.indexOf(next), 0, post);
+  else {
+    const last = visible(section).at(-1);
+    posts.splice(last ? posts.indexOf(last) + 1 : posts.length, 0, post);
+  }
+}
+
+// ---- Text pages. A page is a list of blocks: text (p), heading (h2), entry title (entry) or bullet (li) ----
+const PAGES = [
+  { id: 'home', label: 'Home', path: 'content/home.html', shell: /^(<div class="intro">\n<div>\n)([\s\S]*)(\n<\/div>\n<img [^>]*>\n<\/div>\n)$/ },
+  { id: 'work', label: 'Work', path: 'content/work.html', shell: /^(<h1>[^<]*<\/h1>\n)([\s\S]*)(\n)$/ },
+  { id: 'politics', label: 'Politics', path: 'content/politics.html', shell: /^(<h1>[^<]*<\/h1>\n)([\s\S]*)(\n)$/ }
+];
+const BLOCKS = 'p,div,h1,h2,h3,h4,h5,h6,ul,ol,li,dl,dt,dd,blockquote,pre,section,article,main,header,footer,figure,table,tbody,thead,tr,td,th';
+const IGNORED = 'script,style,head,title,meta,link,template,noscript,iframe,object,svg,math,textarea,select';
+const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const parseHtml = html => new DOMParser().parseFromString(html, 'text/html').body;
+function safeLink(text) {
+  try { return /^(https?|mailto):$/.test(new URL(text).protocol) ? text : null; } catch { return null; }
+}
+// Everything shown in the editor or saved is rebuilt here, so only these few tags can ever get through.
+function inlineHtml(node) {
+  if (node.nodeType === 3) return escapeHtml(node.data.replace(/[\s\u00a0]+/g, ' ')).replace(/&quot;/g, '"');
+  if (node.nodeType !== 1 || node.matches(IGNORED)) return '';
+  if (node.matches('br')) return '<br>';
+  const inner = [...node.childNodes].map(inlineHtml).join('');
+  if (!inner.trim()) return inner;
+  if (node.matches('a')) {
+    const href = safeLink((node.getAttribute('href') || '').trim());
+    return href ? `<a href="${escapeHtml(href)}">${inner}</a>` : inner;
+  }
+  if (node.matches('b,strong')) return `<strong>${inner}</strong>`;
+  if (node.matches('i,em')) return `<em>${inner}</em>`;
+  return inner;
+}
+function readBlocks(root) {
+  const out = [];
+  let run = '';
+  const flush = type => {
+    const html = run.replace(/<\/(strong|em)><\1>/g, '').replace(/ *<br> */g, '<br>').replace(/ {2,}/g, ' ').replace(/^(<br>|\s)+|(<br>|\s)+$/g, '');
+    run = '';
+    if (html.replace(/<[^>]*>/g, '').trim()) out.push({ type, html });
+  };
+  const walk = (parent, type) => {
+    for (const node of parent.childNodes) {
+      if (node.nodeType !== 1 || node.matches(IGNORED)) { run += inlineHtml(node); continue; }
+      if (!node.matches(BLOCKS)) {
+        if (node.querySelector(BLOCKS)) walk(node, type); else run += inlineHtml(node);
+        continue;
+      }
+      flush(type);
+      const own = type === 'li' || node.matches('li') ? 'li' : node.matches('h4,dt') ? 'entry' : node.matches('h1,h2,h3,h5,h6') ? 'h2' : 'p';
+      walk(node, own);
+      flush(own);
+    }
+  };
+  walk(root, 'p');
+  flush('p');
+  return out;
+}
+// Text below an entry title belongs to that entry, until a heading or bullets follow.
+function blocksToFile(blocks) {
+  const lines = [];
+  let open = '';
+  const switchTo = list => {
+    if (list === open) return;
+    if (open) lines.push(`</${open}>`);
+    if (list) lines.push(list === 'ul' ? '<ul class="points">' : '<dl class="roles">');
+    open = list;
+  };
+  for (const { type, html } of blocks) {
+    switchTo(type === 'li' ? 'ul' : type === 'entry' || type === 'p' && open === 'dl' ? 'dl' : '');
+    const tag = type === 'entry' ? 'dt' : type === 'p' && open === 'dl' ? 'dd' : type;
+    lines.push(`${type === 'h2' ? '\n' : ''}<${tag}>${html}</${tag}>`);
+  }
+  switchTo('');
+  return lines.join('\n');
+}
+function blocksToEditor(blocks) {
+  return blocks.map(({ type, html }) => type === 'li' ? `<ul><li>${html}</li></ul>` : type === 'entry' ? `<h4>${html}</h4>` : `<${type}>${html}</${type}>`)
+    .join('').replace(/<\/ul><ul>/g, '');
+}
+// A page this editor would not save back exactly as it was is left alone, so nothing in it can get lost.
+function readPage(page, file) {
+  const parts = file.text.match(page.shell);
+  const usable = Boolean(parts) && blocksToFile(readBlocks(parseHtml(parts[2]))) === parts[2];
+  return { ...page, sha: file.sha, text: file.text, usable, before: usable ? parts[1] : '', body: usable ? parts[2] : '', after: usable ? parts[3] : '' };
+}
+const pageFile = page => page.usable ? page.before + page.body + page.after : page.text;
+const pageChanged = page => pageFile(page) !== page.text;
+const currentPage = () => pages.find(p => p.id === tab);
+
+function showTab(id) {
+  tab = id;
+  const page = currentPage();
+  $('lists').hidden = $('add').hidden = Boolean(page);
+  $('pagePanel').hidden = !page;
+  $('tools').hidden = !page || !page.usable;
+  if (page) {
+    $('text').hidden = !page.usable;
+    $('text').ariaLabel = `Text of the ${page.label} page`;
+    $('text').innerHTML = blocksToEditor(readBlocks(parseHtml(page.body)));
+    $('entryStyle').hidden = page.id !== 'work';
+    $('hint').textContent = !page.usable ? 'This page contains something the editor can’t handle, so it can’t be edited here.'
+      : page.id === 'work' ? 'To add a job or degree: start a new line, choose “Entry title” and type its name. Press Enter and type the description.'
+      : page.id === 'home' ? 'The photo stays as it is.' : '';
+  }
+  refresh();
+}
+function selectedBlock() {
+  const node = getSelection().anchorNode;
+  if (!node || !$('text').contains(node)) return null;
+  const from = node.nodeType === 1 ? node : node.parentElement;
+  const near = from.closest('li,h2,h4,p,div');
+  return { link: from.closest('#text a'), type: !near || near === $('text') ? 'p' : near.matches('li') ? 'li' : near.matches('h2') ? 'h2' : near.matches('h4') ? 'entry' : 'p' };
+}
+function markTools() {
+  const at = selectedBlock();
+  document.querySelectorAll('#tools [data-style]').forEach(b => { b.ariaPressed = String(Boolean(at) && at.type === b.dataset.style); });
+  $('link').ariaPressed = String(Boolean(at && at.link));
+}
+function textChanged() {
+  const page = currentPage();
+  if (!page) return;
+  page.body = blocksToFile(readBlocks($('text')));
+  updateBar();
+  markTools();
+}
+document.execCommand('defaultParagraphSeparator', false, 'p');
+document.addEventListener('selectionchange', () => { if (currentPage()) markTools(); });
+$('text').oninput = textChanged;
+$('text').ondrop = event => event.preventDefault();
+$('text').onpaste = event => {
+  event.preventDefault();
+  const plain = event.clipboardData.getData('text/plain');
+  const html = event.clipboardData.getData('text/html');
+  const blocks = html ? readBlocks(parseHtml(html)) : plain.split(/\n+/).map(line => ({ type: 'p', html: escapeHtml(line.trim()) })).filter(b => b.html);
+  if (blocks.length > 1) document.execCommand('insertHTML', false, blocksToEditor(blocks));
+  else if (blocks.length && blocks[0].html.includes('<')) document.execCommand('insertHTML', false, blocks[0].html);
+  else document.execCommand('insertText', false, plain.replace(/\s+/g, ' '));
+};
+$('tools').onmousedown = event => event.preventDefault(); // Keeps the words selected.
+document.querySelectorAll('#tools [data-style]').forEach(button => {
+  button.onclick = () => {
+    const at = selectedBlock(), style = button.dataset.style;
+    if (!at) { $('text').focus(); return say('Click in the text first.'); }
+    if (at.type === style) return;
+    $('text').focus();
+    if (at.type === 'li') document.execCommand('insertUnorderedList');
+    document.execCommand('formatBlock', false, style === 'h2' ? 'h2' : style === 'entry' ? 'h4' : 'p');
+    if (style === 'li') document.execCommand('insertUnorderedList');
+    // Browsers copy the old look onto the words; the site's own styles should apply.
+    $('text').querySelectorAll('[style]').forEach(n => n.removeAttribute('style'));
+    textChanged();
+  };
+});
+$('link').onclick = () => {
+  const at = selectedBlock(), selection = getSelection();
+  if (!at || !at.link && selection.isCollapsed) return say('Select the words you want to link first.');
+  const range = selection.getRangeAt(0).cloneRange();
+  if (at.link) range.selectNodeContents(at.link);
+  linkSpot = range;
+  $('linkUrl').value = at.link ? at.link.getAttribute('href') : '';
+  $('linkRemove').hidden = !at.link;
+  $('linkError').textContent = '';
+  $('linkDialog').showModal();
+};
+function changeLink(command, value) {
+  $('linkDialog').close();
+  $('text').focus();
+  getSelection().removeAllRanges();
+  getSelection().addRange(linkSpot);
+  document.execCommand(command, false, value);
+  textChanged();
+}
+$('linkForm').onsubmit = event => {
+  event.preventDefault();
+  let address = $('linkUrl').value.trim();
+  if (/^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/.test(address)) address = 'mailto:' + address;
+  else if (!/^[a-z][a-z0-9+.-]*:/i.test(address)) address = 'https://' + address;
+  if (!safeLink(address) || /\s/.test(address) || !/^mailto:|^https?:\/\/[^/]+\.[^/]+/i.test(address)) { $('linkError').textContent = 'Enter a full web address, such as https://example.com'; return; }
+  changeLink('createLink', address);
+};
+$('linkRemove').onclick = () => changeLink('unlink');
+$('linkCancel').onclick = () => $('linkDialog').close();
+
+// ---- Screen ----
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function say(text, isError) {
+  $('status').textContent = text;
+  $('status').classList.toggle('error', Boolean(isError));
+}
+function gateSay(text, isError) {
+  $('gateStatus').textContent = text;
+  $('gateStatus').classList.toggle('error', Boolean(isError));
+}
+const articlesChanged = () => base !== null && serialize(posts) !== base.text;
+const changed = () => articlesChanged() || pages.some(pageChanged);
+function monthOf(date) {
+  return new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+function sectionOptions(selected, short) {
+  return groups.map(g => el('option', { value: g.id, textContent: g.parent && !short ? `${g.parent}: ${g.title}` : g.title, selected: g.id === selected }));
+}
+function refresh(message) {
+  render();
+  updateBar(message);
+}
+function updateBar(message) {
+  const tabs = [{ id: 'articles', label: 'Articles', edited: articlesChanged() }, ...pages.map(p => ({ id: p.id, label: p.label, edited: pageChanged(p) }))];
+  if ($('tabs').children.length !== tabs.length) $('tabs').replaceChildren(...tabs.map(t => el('button', { type: 'button', onclick: () => showTab(t.id) })));
+  tabs.forEach((t, i) => Object.assign($('tabs').children[i], { textContent: t.label + (t.edited ? ' (edited)' : ''), ariaPressed: String(t.id === tab) }));
+  $('publish').disabled = practice || busy || !changed();
+  $('discard').disabled = busy || !changed();
+  say(message || (practice ? 'Practice mode: nothing is saved.' : changed() ? 'You have unpublished changes.' : 'Everything is published.'));
+}
+function row(post, list) {
+  const at = list.indexOf(post);
+  const move = (step, label) => el('button', {
+    type: 'button', textContent: step < 0 ? '↑' : '↓', disabled: step < 0 ? at === 0 : at === list.length - 1,
+    title: label, ariaLabel: `${label}: ${post.title}`,
+    onclick: () => {
+      placeBefore(post, step < 0 ? list[at - 1] : list[at + 2], sectionOf(post));
+      refresh();
+      const buttons = document.querySelector(`[data-index="${posts.indexOf(post)}"] .actions`).querySelectorAll('button');
+      const wanted = buttons[step < 0 ? 0 : 1];
+      (wanted.disabled ? buttons[step < 0 ? 1 : 0] : wanted).focus();
+    }
+  });
+  const grip = el('span', { className: 'grip', textContent: '⠿', title: 'Drag to move', ariaHidden: 'true' });
+  const chooser = el('select', { ariaLabel: `Section for ${post.title}`, onchange: event => {
+    posts.splice(posts.indexOf(post), 1);
+    post.section = event.target.value;
+    insertByDate(posts, post);
+    refresh(`Moved “${post.title}”.` + (practice ? '' : ' Not published yet.'));
+  } }, ...sectionOptions(sectionOf(post), true));
+  const item = el('li', { draggable: true },
+    grip,
+    el('div', { className: 'info' }, post.title, el('small', { textContent: `${post.source}, ${monthOf(post.date)}` })),
+    el('div', { className: 'actions' }, move(-1, 'Move up'), move(1, 'Move down'), chooser,
+      el('button', { type: 'button', textContent: 'Edit', ariaLabel: `Edit ${post.title}`, onclick: () => openDialog(post) }),
+      el('button', { type: 'button', textContent: 'Delete', ariaLabel: `Delete ${post.title}`, onclick: () => {
+        // Published pieces are marked, not erased: a feed would add an erased one again.
+        if (fresh.has(post)) posts.splice(posts.indexOf(post), 1);
+        else post.hidden = true;
+        refresh(`Deleted “${post.title}”.` + (practice ? '' : ' Not published yet.'));
+      } })));
+  item.dataset.index = posts.indexOf(post);
+  item.ondragstart = event => { dragged = post; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', post.title); item.classList.add('dragging'); };
+  item.ondragend = () => { dragged = null; clearMarks(); item.classList.remove('dragging'); };
+  return item;
+}
+function clearMarks() { document.querySelectorAll('.before, .end').forEach(n => n.classList.remove('before', 'end')); }
+function dropTarget(list, y) {
+  return [...list.querySelectorAll('li[data-index]')].find(li => { const r = li.getBoundingClientRect(); return y < r.top + r.height / 2; });
+}
+function render() {
+  const out = $('lists');
+  out.replaceChildren();
+  for (const section of config.sections) {
+    out.append(el('h2', { textContent: section.title }));
+    for (const group of section.groups || [section]) {
+      if (section.groups) out.append(el('h3', { textContent: group.title }));
+      const list = visible(group.id);
+      const items = el('ol', { className: 'items' }, ...list.map(p => row(p, list)));
+      if (!list.length) items.append(el('li', { className: 'empty', textContent: 'No articles here. Drag one in, or add one.' }));
+      items.ondragover = event => {
+        if (!dragged) return;
+        event.preventDefault();
+        clearMarks();
+        const next = dropTarget(items, event.clientY);
+        if (next) next.classList.add('before'); else items.classList.add('end');
+      };
+      items.ondrop = event => {
+        if (!dragged) return;
+        event.preventDefault();
+        const next = dropTarget(items, event.clientY);
+        placeBefore(dragged, next ? posts[next.dataset.index] : null, group.id);
+        dragged = null;
+        refresh();
+      };
+      out.append(items);
+    }
+  }
+  const gone = posts.filter(p => p.hidden);
+  if (gone.length) {
+    out.append(el('h2', { textContent: 'Deleted' }), el('p', { textContent: 'These don’t appear on the site.' }),
+      el('ol', { className: 'items' }, ...gone.map(p => el('li', {}, el('span'), el('div', { className: 'info' }, p.title),
+        el('div', { className: 'actions' }, el('button', { type: 'button', textContent: 'Restore', ariaLabel: `Restore ${p.title}`, onclick: () => { delete p.hidden; refresh(); } }))))));
+  }
+}
+
+function openDialog(post) {
+  editing = post;
+  $('dialogTitle').textContent = post ? 'Edit article' : 'Add article';
+  $('dialogSave').textContent = post ? 'Save' : 'Add';
+  $('dialogError').textContent = '';
+  $('fUrl').value = post ? post.url : '';
+  $('fTitle').value = post ? post.title : '';
+  $('fDate').value = post ? post.date : '';
+  $('fSource').value = post ? post.source : '';
+  $('fLang').value = post && post.lang || '';
+  $('fSection').replaceChildren(...sectionOptions(post ? sectionOf(post) : groups[0].id));
+  $('sources').replaceChildren(...[...new Set(posts.map(p => p.source))].map(value => el('option', { value })));
+  $('dialog').showModal();
+}
+$('article').onsubmit = event => {
+  event.preventDefault();
+  const title = $('fTitle').value.trim(), source = $('fSource').value.trim();
+  let url;
+  try { url = cleanUrl($('fUrl').value); } catch { $('dialogError').textContent = 'Enter a full web address that starts with https://'; return; }
+  if (!title || !source) { $('dialogError').textContent = 'Fill in the title and where it was published.'; return; }
+  const twin = posts.find(p => p !== editing && urlKey(p.url) === urlKey(url));
+  if (twin) { $('dialogError').textContent = twin.hidden ? `This link is already under Deleted, as “${twin.title}”. Restore it there.` : `This link is already on the site, as “${twin.title}”.`; return; }
+  const post = editing || {};
+  if (!editing) fresh.add(post);
+  const place = !editing || sectionOf(post) !== $('fSection').value || post.date !== $('fDate').value;
+  Object.assign(post, { title, url, date: $('fDate').value, source, section: $('fSection').value });
+  if ($('fLang').value) post.lang = $('fLang').value; else delete post.lang;
+  if (place) {
+    if (editing) posts.splice(posts.indexOf(post), 1);
+    insertByDate(posts, post);
+  }
+  $('dialog').close();
+  refresh(`${editing ? 'Updated' : 'Added'} “${title}”.` + (practice ? '' : ' Not published yet.'));
+};
+$('dialogCancel').onclick = () => $('dialog').close();
+$('add').onclick = () => openDialog(null);
+
+$('publish').onclick = async () => {
+  busy = true;
+  refresh('Publishing…');
+  $('tabs').inert = $('tools').inert = $('pagePanel').inert = $('lists').inert = $('add').disabled = $('lock').disabled = true;
+  let message, failed = false;
+  try {
+    // Check everything before saving anything.
+    const edited = pages.filter(pageChanged);
+    for (const page of edited) {
+      if (!page.body) throw new Error(`The ${page.label} page is empty, so nothing was published.`);
+      const now = await downloadText(page.path);
+      if (now.text !== page.text) throw new Error(`The ${page.label} page was also changed somewhere else, so nothing was published. Copy your text, discard your changes to load the latest version, and make them again.`);
+      page.sha = now.sha;
+    }
+    const live = articlesChanged() ? await download() : null;
+    if (live && live.sha !== base.sha) {
+      // The daily update may have added posts since this page was opened. Keep them.
+      const known = new Set(JSON.parse(base.text).map(p => p.url));
+      if (serialize(live.list.filter(p => known.has(p.url))) !== base.text) throw new Error('The articles were also changed somewhere else, so nothing was published. Note your changes, discard them to load the latest version, and make them again.');
+      const mine = new Set(posts.map(p => urlKey(p.url)));
+      for (const p of live.list) if (!known.has(p.url) && !mine.has(urlKey(p.url))) insertByDate(posts, p);
+    }
+    if (live) {
+      const text = serialize(posts);
+      base = { sha: await upload('writing.json', text, live.sha, 'Update writing'), text };
+      fresh.clear();
+    }
+    for (const page of edited) {
+      const text = pageFile(page);
+      page.sha = await upload(page.path, text, page.sha, `Update ${page.label} page`);
+      page.text = text;
+    }
+    message = 'Published. The site updates in a few minutes.';
+  } catch (error) { message = error.message; failed = true; }
+  busy = false;
+  $('tabs').inert = $('tools').inert = $('pagePanel').inert = $('lists').inert = $('add').disabled = $('lock').disabled = false;
+  refresh(message);
+  if (failed) say(message, true);
+};
+$('discard').onclick = async () => {
+  if (!confirm('Discard all changes to articles and pages since you last published?')) return;
+  if (practice) { posts = JSON.parse(base.text); pages = pages.map(p => readPage(p, p)); return showTab(tab); }
+  try { await load(); } catch (error) { say(error.message, true); }
+};
+$('lock').onclick = () => {
+  if (changed() && !confirm('You have changes that will be lost. Lock anyway?')) return;
+  token = null; base = null; posts = []; pages = []; practice = false; tab = 'articles';
+  $('lists').replaceChildren(); $('text').replaceChildren(); $('tabs').replaceChildren();
+  $('editor').hidden = true;
+  start();
+};
+window.addEventListener('beforeunload', event => { if (!practice && changed()) event.preventDefault(); });
+
+async function load() {
+  const [live, ...files] = await Promise.all([download(), ...PAGES.map(p => downloadText(p.path))]);
+  base = { sha: live.sha, text: live.text };
+  posts = live.list;
+  pages = PAGES.map((p, i) => readPage(p, files[i]));
+  openEditor();
+}
+function openEditor() {
+  for (const id of ['notReady', 'setup', 'unlock']) $(id).hidden = true;
+  gateSay('');
+  $('editor').hidden = false;
+  showTab(tab);
+}
+function gateBusy(form, on) { form.querySelectorAll('button, input').forEach(n => { n.disabled = on; }); }
+
+$('setup').onsubmit = async event => {
+  event.preventDefault();
+  const password = $('newPassword').value;
+  if (password !== $('repeatPassword').value) return gateSay('The two passwords don’t match.', true);
+  gateBusy($('setup'), true);
+  gateSay('Checking the key…');
+  try {
+    token = $('token').value.trim();
+    await load();
+    await lockAway(token, password);
+    $('setup').reset();
+  } catch (error) { token = null; base = null; posts = []; pages = []; $('editor').hidden = true; $('setup').hidden = false; gateSay(error.message, true); }
+  gateBusy($('setup'), false);
+};
+$('unlock').onsubmit = async event => {
+  event.preventDefault();
+  gateBusy($('unlock'), true);
+  gateSay('Opening…');
+  try {
+    try { token = await unlockWith($('password').value); } catch { throw new Error('That password isn’t right.'); }
+    await load();
+  } catch (error) { token = null; gateSay(error.message, true); }
+  $('unlock').reset();
+  gateBusy($('unlock'), false);
+  if (!token) $('password').focus();
+};
+$('forgot').onclick = () => {
+  if (!confirm('Remove the saved access key from this device? You’ll need a new key from GitHub to set up again. Your site isn’t affected.')) return;
+  localStorage.removeItem(VAULT);
+  start();
+};
+$('practice').onclick = () => {
+  practice = true;
+  base = { sha: null, text: serialize(config.practice) };
+  posts = JSON.parse(base.text);
+  pages = PAGES.map(p => readPage(p, { sha: null, text: config.practicePages[p.path] }));
+  openEditor();
+};
+function start() {
+  gateSay('');
+  $('siteName').textContent = config.name;
+  $('repoName').textContent = config.repository;
+  const saved = config.repository && localStorage.getItem(VAULT);
+  $('notReady').hidden = Boolean(config.repository);
+  $('setup').hidden = !config.repository || Boolean(saved);
+  $('unlock').hidden = !saved;
+}
+start();
+</script>
+</body>
+</html>
