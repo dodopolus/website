@@ -3,6 +3,8 @@
 A static site: a home page with a bio, plus Work, Writing and Politics. Writing links to pieces published elsewhere.
 
 - `site.json`: name, description, site address, footer links, the Writing `sections`, and `feeds` to watch.
+  `pages` holds each page's title and description for search engines, and `person` the facts about the owner for them.
+  Keep both in line with the bio and the Work page.
 - `content/`: the text of the home, Work and Politics pages, and the photo.
 - `writing.json`: every piece of writing.
 - `style.css`: the design.

@@ -43,9 +43,35 @@ function Format-List($sectionId) {
   "<ul class=`"posts`">`n$($items -join "`n")`n</ul>"
 }
 
+# Tells search engines who the site is about and which profiles belong to the same person.
+function Format-About {
+  $base = $site.url.TrimEnd('/'); $p = $site.person
+  $person = [ordered]@{
+    '@type' = 'Person'; '@id' = "$base/#person"; name = $site.name; url = "$base/"; image = "$base/photo.jpg"
+    description = $site.description; jobTitle = $p.jobTitle
+    worksFor = [ordered]@{ '@type' = 'Organization'; name = $p.worksFor.name; url = $p.worksFor.url }
+    affiliation = [ordered]@{ '@type' = 'Organization'; name = $p.affiliation.name; url = $p.affiliation.url }
+    alumniOf = @($p.alumniOf | ForEach-Object { [ordered]@{ '@type' = 'CollegeOrUniversity'; name = $_ } })
+    knowsAbout = @($p.knowsAbout)
+    sameAs = @($site.links | ForEach-Object { $_.url })
+  }
+  $about = [ordered]@{ '@context' = 'https://schema.org'; '@type' = 'ProfilePage'; url = "$base/"; mainEntity = $person }
+  "<script type=`"application/ld+json`">$((ConvertTo-Json -InputObject $about -Depth 6 -Compress).Replace('<', '\u003c'))</script>"
+}
+
 function Write-Page($file, $title, $body) {
-  $fullTitle = $site.name
+  $fullTitle = $site.name; $description = $site.description
   if ($title) { $fullTitle = "$title - $($site.name)" }
+  $page = $site.pages.$file
+  if ($page.title) { $fullTitle = $page.title }
+  if ($page.description) { $description = $page.description }
+  # The home page has no heading of its own, so the name is its heading.
+  $name = "<a class=`"name`" href=`"index.html`">$(Format-Html $site.name)</a>"
+  $about = ''
+  if ($file -eq 'index.html') {
+    $name = "<h1 class=`"name`">$(Format-Html $site.name)</h1>"
+    if ($site.url -and $site.person) { $about = "`n" + (Format-About) }
+  }
   $menu = @($nav | ForEach-Object {
     $current = ''
     if ($_.file -eq $file) { $current = ' aria-current="page"' }
@@ -70,16 +96,16 @@ function Write-Page($file, $title, $body) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$(Format-Html $fullTitle)</title>
-<meta name="description" content="$(Format-Html $site.description)">
+<meta name="description" content="$(Format-Html $description)">
 <meta property="og:title" content="$(Format-Html $fullTitle)">
-<meta property="og:description" content="$(Format-Html $site.description)">
-$canonical
+<meta property="og:description" content="$(Format-Html $description)">
+$canonical$about
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="page">
 <header>
-<a class="name" href="index.html">$(Format-Html $site.name)</a>
+$name
 <nav aria-label="Main">
 $menu
 </nav>
@@ -125,6 +151,13 @@ Write-Page 'writing.html' 'Writing' $writing
 Write-Page 'politics.html' 'Politics' (Read-Text 'content/politics.html')
 Copy-Item (Join-Path $root 'style.css') $out -Force
 Copy-Item (Join-Path $root 'content/photo.jpg') $out -Force
+# The management page is left out of the sitemap and marked noindex in admin.html.
+if ($site.url) {
+  $base = $site.url.TrimEnd('/')
+  $addresses = @('', 'work.html', 'writing.html', 'politics.html' | ForEach-Object { "<url><loc>$(Format-Html "$base/$_")</loc></url>" }) -join "`n"
+  Write-Text 'sitemap.xml' "<?xml version=`"1.0`" encoding=`"UTF-8`"?>`n<urlset xmlns=`"http://www.sitemaps.org/schemas/sitemap/0.9`">`n$addresses`n</urlset>`n"
+  Write-Text 'robots.txt' "User-agent: *`nAllow: /`n`nSitemap: $base/sitemap.xml`n"
+}
 # The management page. Its address and articles are only built in while there is no repository to load them from.
 $config = [ordered]@{ name = $site.name; repository = [string]$site.repository; sections = $site.sections }
 if (-not $site.repository) {

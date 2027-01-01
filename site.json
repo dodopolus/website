@@ -4,6 +4,31 @@
   "url": "https://www.dominichofstetter.com",
   "repository": "dodopolus/website",
   "language": "en",
+  "pages": {
+    "index.html": {
+      "title": "Dominic Hofstetter – Systemic investing and climate finance",
+      "description": "Dominic Hofstetter is Executive Director of the TransCap Initiative and President of Expedition Zukunft, working on climate change, finance, innovation, and politics."
+    },
+    "work.html": {
+      "title": "Work – Dominic Hofstetter, TransCap Initiative",
+      "description": "Dominic Hofstetter leads the TransCap Initiative, which builds the field of systemic investing, and Expedition Zukunft. Previously at Climate KIC and Electrochaea."
+    },
+    "writing.html": {
+      "title": "Writing on systemic investing and climate – Dominic Hofstetter",
+      "description": "Articles, essays, and reports by Dominic Hofstetter on systemic investing, sustainable finance, climate change, and Swiss climate politics."
+    },
+    "politics.html": {
+      "title": "Politics – Dominic Hofstetter on climate politics in Switzerland",
+      "description": "Dominic Hofstetter's political views on climate and environmental policy, markets, regulation, and public investment, with a focus on Switzerland."
+    }
+  },
+  "person": {
+    "jobTitle": "Executive Director",
+    "worksFor": { "name": "TransCap Initiative", "url": "https://transformation.capital/" },
+    "affiliation": { "name": "Expedition Zukunft", "url": "https://www.expeditionzukunft.ch/" },
+    "alumniOf": ["University of Oxford", "University of Chicago Booth School of Business"],
+    "knowsAbout": ["Systemic investing", "Sustainable finance", "Climate finance", "Climate policy", "Systems innovation"]
+  },
   "links": [
     { "label": "LinkedIn", "url": "https://www.linkedin.com/in/dominic-hofstetter/" },
     { "label": "Medium", "url": "https://dhofstetter.medium.com/" },
