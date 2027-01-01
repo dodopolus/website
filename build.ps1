@@ -100,8 +100,8 @@ $links
 $known = @($site.sections | ForEach-Object { if ($_.groups) { $_.groups.id } else { $_.id } })
 foreach ($post in $posts) {
   if ($post.section -notin $known) {
-    Write-Output "::warning::No section '$($post.section)', so this is listed under Other: $($post.title)"
-    $post | Add-Member -NotePropertyName section -NotePropertyValue 'other' -Force
+    Write-Output "::warning::No section '$($post.section)', so this is listed under society: $($post.title)"
+    $post | Add-Member -NotePropertyName section -NotePropertyValue 'society' -Force
   }
 }
 

@@ -21,9 +21,8 @@ Text in [square brackets] in `content/` is a placeholder. Never publish the site
 | --- | --- |
 | `finance-reports` | Sustainable finance and systemic investing: Reports & Working Papers |
 | `finance-essays` | Sustainable finance and systemic investing: Essays & Articles |
-| `society` | Climate change and other societal issues |
+| `society` | Climate change and other societal issues, and anything that fits nowhere else |
 | `swiss-climate-politics` | Swiss Climate Politics: everything from klimafinanzen.ch |
-| `other` | Other, such as innovation, theory and working life |
 
 Feeds file new posts under a default section: Medium under `finance-essays`, Klimafinanzen under `swiss-climate-politics`.
 To move a piece, change its `section` in `writing.json`. The updater never changes existing entries.

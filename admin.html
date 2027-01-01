@@ -225,7 +225,7 @@ function urlKey(text) {
   if (medium) return 'medium:' + medium[1];
   return cleanUrl(text).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').toLowerCase();
 }
-const sectionOf = post => groups.some(g => g.id === post.section) ? post.section : 'other';
+const sectionOf = post => groups.some(g => g.id === post.section) ? post.section : 'society';
 const visible = id => posts.filter(p => !p.hidden && sectionOf(p) === id);
 function insertByDate(list, post) {
   const older = list.findIndex(p => !p.hidden && p.section === post.section && p.date < post.date);
