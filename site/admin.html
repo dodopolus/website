@@ -209,7 +209,7 @@ button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent);
 </main>
 </div>
 
-<script type="application/json" id="config">{"name":"Dominic Hofstetter","repository":"dodopolus/website","sections":[{"id":"finance","title":"About sustainable finance and systemic investing","groups":[{"id":"finance-reports","title":"Reports & Working Papers"},{"id":"finance-essays","title":"Essays & Articles"}]},{"id":"society","title":"About climate change and other societal issues"},{"id":"swiss-climate-politics","title":"Swiss Climate Politics"},{"id":"other","title":"Other"}]}</script>
+<script type="application/json" id="config">{"name":"Dominic Hofstetter","repository":"dodopolus/website","sections":[{"id":"finance","title":"About sustainable finance and systemic investing","groups":[{"id":"finance-reports","title":"Reports & Working Papers"},{"id":"finance-essays","title":"Essays & Articles"}]},{"id":"society","title":"About climate change and other societal issues"},{"id":"swiss-climate-politics","title":"Swiss Climate Politics"}]}</script>
 <script>
 'use strict';
 const config = JSON.parse(document.getElementById('config').textContent);
@@ -294,7 +294,7 @@ function urlKey(text) {
   if (medium) return 'medium:' + medium[1];
   return cleanUrl(text).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').toLowerCase();
 }
-const sectionOf = post => groups.some(g => g.id === post.section) ? post.section : 'other';
+const sectionOf = post => groups.some(g => g.id === post.section) ? post.section : 'society';
 const visible = id => posts.filter(p => !p.hidden && sectionOf(p) === id);
 function insertByDate(list, post) {
   const older = list.findIndex(p => !p.hidden && p.section === post.section && p.date < post.date);
