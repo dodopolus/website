@@ -53,17 +53,22 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 .jump li { margin-bottom: .25rem; }
 .posts { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
 .posts li {
-  display: grid; grid-template-columns: 1fr auto; gap: 0 1.5rem;
-  padding: .6rem 0; border-top: 1px solid var(--rule);
+  display: grid; grid-template-columns: 1fr auto; gap: 0 1.5rem; align-items: baseline;
+  padding: .3rem 0; border-top: 1px solid var(--rule); font-size: 1rem; line-height: 1.4;
 }
-.posts a { text-decoration: none; overflow-wrap: break-word; min-width: 0; }
+.posts div { min-width: 0; overflow-wrap: break-word; }
+.posts a { margin-right: .35rem; text-decoration: none; }
 .posts a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
-.posts .meta { grid-column: 1; color: var(--muted); font-size: .9rem; }
-.posts time { grid-column: 2; grid-row: 1; color: var(--muted); font-size: .9rem; line-height: 1.9; font-variant-numeric: tabular-nums; }
+.posts .meta { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.posts time { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
 footer { margin-top: 4rem; padding-top: 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .95rem; }
 @media (max-width: 40rem) {
   .page { padding-top: 2.5rem; }
   header { margin-bottom: 2.5rem; }
   .intro { grid-template-columns: 1fr; gap: 2rem; }
   .intro img { order: -1; max-width: 13rem; margin: 0; }
+  .posts li { display: block; }
+  .posts div { display: inline; }
+  .posts .meta { margin-right: .35rem; }
+  .posts time { white-space: nowrap; }
 }
