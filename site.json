@@ -19,7 +19,7 @@
       ]
     },
     { "id": "society", "title": "About climate change and other societal issues" },
-    { "id": "swiss-climate-politics", "title": "Swiss Climate Politics" }
+    { "id": "swiss-climate-politics", "title": "About Swiss climate politics" }
   ],
   "feeds": [
     { "source": "Medium", "url": "https://dhofstetter.medium.com/feed", "section": "finance-essays" },
