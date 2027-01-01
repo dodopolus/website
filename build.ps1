@@ -34,7 +34,7 @@ function Format-Post($post) {
     if ($languages[$post.lang]) { $meta += ', ' + $languages[$post.lang] }
   }
   # Reports are dated to the month, so the page never shows more precision than that.
-  "<li><a href=`"$(Format-Html $post.url)`"$lang>$(Format-Html $post.title)</a><time datetime=`"$($post.date.Substring(0, 7))`">$label</time><span class=`"meta`">$meta</span></li>"
+  "<li><div><a href=`"$(Format-Html $post.url)`"$lang>$(Format-Html $post.title)</a> <span class=`"meta`">$meta</span></div> <time datetime=`"$($post.date.Substring(0, 7))`">$label</time></li>"
 }
 
 function Format-List($sectionId) {
