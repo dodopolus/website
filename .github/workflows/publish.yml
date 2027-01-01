@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
   actions: write
 
 concurrency:
@@ -19,9 +17,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -43,7 +38,7 @@ jobs:
         shell: pwsh
         run: ./build.ps1
 
-      # Another host can publish the folder site/ from this branch. Pushed only when a page changed.
+      # Render publishes the folder site/ from this branch. Pushed only when a page changed.
       - name: Save the finished pages in the published branch
         run: |
           export GIT_INDEX_FILE="$RUNNER_TEMP/published-index"
@@ -63,13 +58,6 @@ jobs:
           export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
           commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Publish pages")
           git push origin "$commit:refs/heads/published"
-
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: public
-
-      - id: deploy
-        uses: actions/deploy-pages@v5
 
       # GitHub pauses schedules in public repositories after 60 quiet days.
       - name: Keep the daily schedule active

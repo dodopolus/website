@@ -9,9 +9,9 @@ A static site: a home page with a bio, plus Work, Writing and Politics. Writing 
 - `admin.html`: the password-protected page for managing `writing.json` and the texts in `content/` (see below).
 - `update.ps1`: adds new posts from the feeds to `writing.json`.
 - `build.ps1`: writes the finished pages to `public/`. Never edit `public/` by hand.
-- `.github/workflows/publish.yml`: runs both scripts daily and on every push, then publishes.
-  It also saves the finished pages in `site/` on the `published` branch, for a host other than GitHub Pages.
-  Never edit that branch by hand.
+- `.github/workflows/publish.yml`: runs both scripts daily and on every push, then saves the finished pages in
+  `site/` on the `published` branch. Render (static site `dominichofstetter`) publishes that branch to
+  www.dominichofstetter.com. Never edit it by hand. GitHub Pages is not used: it never issued a certificate.
 
 Text in [square brackets] in `content/` is a placeholder. Never publish the site while any remain.
 
