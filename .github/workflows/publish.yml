@@ -43,6 +43,27 @@ jobs:
         shell: pwsh
         run: ./build.ps1
 
+      # Another host can publish the folder site/ from this branch. Pushed only when a page changed.
+      - name: Save the finished pages in the published branch
+        run: |
+          export GIT_INDEX_FILE="$RUNNER_TEMP/published-index"
+          git -C public --git-dir="$GITHUB_WORKSPACE/.git" --work-tree=. add -A -f .
+          tree=$(printf '040000 tree %s\tsite\n' "$(git write-tree)" | git mktree)
+          parent=""
+          if [ -n "$(git ls-remote --heads origin published)" ]; then
+            git fetch --depth=1 origin published
+            parent=$(git rev-parse FETCH_HEAD)
+            if [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
+              echo "No page changed"
+              exit 0
+            fi
+          fi
+          export GIT_AUTHOR_NAME="github-actions[bot]" GIT_COMMITTER_NAME="github-actions[bot]"
+          export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Publish pages")
+          git push origin "$commit:refs/heads/published"
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
